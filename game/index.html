@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Tactics — The Ashen Ford</title>
+<style>
+  :root {
+    --ink: #f3e9d2;
+    --dim: #c9b896;
+    --panel: #241a12;
+    --panel2: #32241a;
+    --gold: #e8b34b;
+    --ember: #e0653a;
+    --teal: #4fb3a9;
+    --line: #57402a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 520px at 18% -10%, #5a2c1c 0%, transparent 60%),
+      radial-gradient(900px 600px at 95% 110%, #173b3a 0%, transparent 55%),
+      linear-gradient(160deg, #17100b 0%, #211711 55%, #120d0a 100%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px 22px;
+  }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    letter-spacing: 5px;
+    font-variant: small-caps;
+    color: var(--gold);
+    text-shadow: 0 2px 0 #6b3a12, 0 6px 22px rgba(224, 101, 58, .45);
+  }
+  .subtitle { color: var(--dim); letter-spacing: 3px; font-size: 14px; margin-top: 2px; }
+  #layout { display: flex; gap: 14px; align-items: stretch; }
+  #boardWrap {
+    padding: 10px;
+    background: linear-gradient(180deg, #3a281a, #241a12);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 220, 160, .25);
+  }
+  canvas { display: block; border-radius: 8px; cursor: pointer; }
+  #side {
+    width: 308px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+  }
+  #banner {
+    font-size: 21px;
+    letter-spacing: 2px;
+    font-variant: small-caps;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  #banner .round { font-size: 14px; color: var(--dim); letter-spacing: 1px; }
+  #objective { color: var(--dim); font-size: 14px; line-height: 1.45; margin-top: 4px; }
+  .card h2 {
+    margin: 0 0 7px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-variant: small-caps;
+    color: var(--teal);
+  }
+  #unitCard { min-height: 118px; font-size: 15px; line-height: 1.5; }
+  #unitCard .name { font-size: 20px; color: var(--gold); font-variant: small-caps; letter-spacing: 1px; }
+  #unitCard .forecast { color: #ffb59d; font-weight: bold; }
+  .hpbar { height: 9px; background: #120d0a; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; margin: 5px 0 7px; }
+  .hpbar > div { height: 100%; background: linear-gradient(90deg, #7fc24f, #b7d94e); transition: width .35s; }
+  .hpbar.enemy > div { background: linear-gradient(90deg, #c2452e, #e07a3a); }
+  #order { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+  .orderRow { display: flex; justify-content: space-between; padding: 2px 7px; border-radius: 6px; color: var(--dim); }
+  .orderRow.player { color: #bfe3de; }
+  .orderRow.enemy { color: #f0b9a4; }
+  .orderRow.active { background: rgba(232, 179, 75, .18); outline: 1px solid var(--gold); color: var(--ink); }
+  .orderRow.done { opacity: .42; }
+  .orderRow.dead { opacity: .3; text-decoration: line-through; }
+  #log { height: 104px; overflow: hidden; font-size: 13.5px; line-height: 1.5; color: var(--dim); }
+  #log div:first-child { color: var(--ink); }
+  #buttons { display: flex; gap: 8px; }
+  button {
+    flex: 1;
+    font-family: inherit;
+    font-size: 16px;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: 1px solid #8a6428;
+    background: linear-gradient(180deg, #8a5a1e, #66400f);
+    color: #ffe9bb;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #3c2708, 0 8px 18px rgba(0, 0, 0, .4);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+  button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #3c2708; }
+  button:disabled { opacity: .45; cursor: default; }
+  #help { font-size: 13px; color: var(--dim); line-height: 1.55; }
+  #help b { color: var(--ink); }
+  footer { margin-top: 10px; color: #8d7a5c; font-size: 13px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Emberfall Tactics</h1>
+  <div class="subtitle">— THE ASHEN FORD —</div>
+</header>
+<div id="layout">
+  <div id="boardWrap"><canvas id="board" width="760" height="608"></canvas></div>
+  <div id="side">
+    <div class="card">
+      <div id="banner"><span id="phase">Your move</span><span class="round" id="round">Round 1</span></div>
+      <div id="objective">Drive the Ashen Warband from the ford. Defeat all five foes — lose no one you cannot spare.</div>
+    </div>
+    <div class="card"><h2>Selected unit</h2><div id="unitCard"></div></div>
+    <div class="card"><h2>Turn order</h2><div id="order"></div></div>
+    <div class="card"><h2>Battle log</h2><div id="log"></div></div>
+    <div id="buttons">
+      <button id="waitBtn">Wait</button>
+      <button id="endBtn">End turn</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+    <div class="card" id="help">
+      <b>Click</b> a blue unit, then a lit tile to move, then a red foe to strike.
+      <b>Arrows</b> move the cursor, <b>Enter</b> confirms, <b>Esc</b> cancels, <b>E</b> ends the turn.
+      Forest hides (−30% to be hit), hills extend bow range, the fort mends 4 HP a round.
+    </div>
+  </div>
+</div>
+<footer>Four heroes. Five foes. One river crossing.</footer>
+<script src="src/tactics.js"></script>
+</body>
+</html>
